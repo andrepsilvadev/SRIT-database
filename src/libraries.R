@@ -11,6 +11,7 @@ easypackages::packages(
   "pbapply",
   "gridExtra",
   "readxl",
+  "openxlsx",
   "ncdf4",
   "sf",
   "terra",
