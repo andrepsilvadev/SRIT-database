@@ -2,53 +2,58 @@
 ## Afonso Barrocal & Inês Silva ##
 ## August 01st, 2025 ##
 
-setwd("C:/Users/User/OneDrive - Universidade de Lisboa (1)/ANDRE")
+source("./src/libraries.R")
+#setwd("")
 
 if (length(list.files(pattern = "mammalTraits_.*\\.csv$")) != 0) {
   mammalTraits_data <- read_csv(list.files(pattern = "mammalTraits_.*\\.csv$"))
 } else {
   
-  ## Step 1 - BIND TERRESTRIAL WITH FRESHWATER MAMMALS ##
+  ##########
+  # STEP 1 # Bind terrestrial with freshwater mammals
+  ##########
   
   # printing message
   cat(bold(red("No file detected:"),green("creating mammal trait database...")))
   
   # import IUCN terrestrial mammals .shp
-  IUCN_terrMammals <- sf::st_read("./SRIT_ANDRE/external_data/MAMMALS_TERRESTRIAL_ONLY/MAMMALS_TERRESTRIAL_ONLY.shp")
+  IUCN_mammals <- sf::st_read("./externalData/MAMMALS_TERRESTRIAL_ONLY/MAMMALS_TERRESTRIAL_ONLY.shp")
   
   # import IUCN freshwater mammals .shp
-  IUCN_freshMammals <- sf::st_read("./MAMMALS_FRESHWATER/MAMMALS_FRESHWATER.shp")
+  #IUCN_freshMammals <- sf::st_read("./externalData/MAMMALS_FRESHWATER/MAMMALS_FRESHWATER/MAMMALS_FRESHWATER.shp")
   
-  if (all(colnames(IUCN_freshMammals) == colnames(IUCN_terrMammals))) {
-    # if all columns match, bind the 2 datasets
-    combined_data <- rbind(IUCN_terrMammals, IUCN_freshMammals)
-    
-  } else {
-    
-    # see whcich columns in IUCN_mammals are missing in 
-    missing_cols <- setdiff(names(IUCN_terrMammals), names(IUCN_freshMammals))
-    
-    # Add missing columns to galemys (filled with NA)
-    IUCN_freshMammals[missing_cols] <- NA
-    
-    # Reorder galemys columns to match IUCN_mammals
-    IUCN_freshMammals <- IUCN_freshMammals[, names(IUCN_terrMammals)]
-    
-    # Combine both datasets
-    IUCN_mammals <- rbind(IUCN_terrMammals, IUCN_freshMammals)
-  }
+  # if (all(colnames(IUCN_freshMammals) == colnames(IUCN_terrMammals))) {
+  #   # if all columns match, bind the 2 datasets
+  #   combined_data <- rbind(IUCN_terrMammals, IUCN_freshMammals)
+  #   
+  # } else {
+  #   
+  #   # see whcich columns in IUCN_mammals are missing in 
+  #   missing_cols <- setdiff(names(IUCN_terrMammals), names(IUCN_freshMammals))
+  #   
+  #   # Add missing columns to galemys (filled with NA)
+  #   IUCN_freshMammals[missing_cols] <- NA
+  #   
+  #   # Reorder galemys columns to match IUCN_mammals
+  #   IUCN_freshMammals <- IUCN_freshMammals[, names(IUCN_terrMammals)]
+  #   
+  #   # Combine both datasets
+  #   IUCN_mammals <- rbind(IUCN_terrMammals, IUCN_freshMammals)
+  # }
   
   # remove unecessary objects
-  rm(IUCN_freshMammals, IUCN_terrMammals)
+  #rm(IUCN_freshMammals, IUCN_terrMammals)
   invisible(gc())
   
-  ## Step 2 - INTERSECT MAMMALS' RANGE DISTRIBUTION WITH ECOREGIONS & CONTINENTS ##
+  ##########
+  # STEP 2 # Intersect mammals range with ecoregions & continents
+  ##########
   
   # work on a flat earth
   sf_use_s2(FALSE)
   
   # import the biome data
-  biomes <- read_sf("./SRIT_ANDRE/external_data/Ecoregions2017/Ecoregions2017.shp") %>%
+  biomes <- read_sf("./externalData/Ecoregions2017/Ecoregions2017.shp") %>%
     st_make_valid() %>%
     naniar::replace_with_na(list(BIOME_NAME = c("N/A"))) %>%
     dplyr::select('BIOME_NAME') %>%
@@ -57,7 +62,7 @@ if (length(list.files(pattern = "mammalTraits_.*\\.csv$")) != 0) {
   invisible(gc())
   
   # import the continent data (https://figshare.com/articles/dataset/Continent_Polygons/12555170)
-  continent <- read_sf("./SRIT_ANDRE/external_data/continent/Continents.shp")[,2]
+  continent <- read_sf("./externalData/continent/Continents.shp")[,2]
   
   # intersect ecoregions and continents shapefiles
   biomes <- st_intersection(st_make_valid(biomes),st_make_valid(continent))
@@ -78,8 +83,9 @@ if (length(list.files(pattern = "mammalTraits_.*\\.csv$")) != 0) {
   rm(biomes,continent)
   invisible(gc())
   
-  
-  ## Step 3 - IMPORT TRAIT DATASETS ##
+  ##########
+  # STEP 3 # Import external trait datasets
+  ##########
   
   # import traits from the IUCN shapefile
   sps_traits<- IUCN_mammals %>%
@@ -89,7 +95,7 @@ if (length(list.files(pattern = "mammalTraits_.*\\.csv$")) != 0) {
   invisible(gc())
   
   # import PHYLACINE1.2 data
-  PHYLACINE1.2_traits <- read_csv("./SRIT_ANDRE/external_data/PHYLACINE_1.2.1/Data/Traits/Trait_data.csv")
+  PHYLACINE1.2_traits <- read_csv("./externalData/PHYLACINE_1.2.1/Data/Traits/Trait_data.csv")
   # modify columns as needed
   PHYLACINE1.2_traits$Binomial.1.2 <- str_replace_all(PHYLACINE1.2_traits$Binomial.1.2, "_", " ") #remove "_" between the generic name and the specific epithet and replace with a "space"
   PHYLACINE1.2_traits$Diet.Meat <- PHYLACINE1.2_traits$Diet.Vertebrate+PHYLACINE1.2_traits$Diet.Invertebrate
@@ -99,17 +105,17 @@ if (length(list.files(pattern = "mammalTraits_.*\\.csv$")) != 0) {
   # naniar::replace_with_na_all(condition = ~.x == -999)
   
   # import SANTINI et al 2022
-  santini2022 <- read_excel("./SRIT_ANDRE/external_data/geb13476-sup-0002-tables1.xls") #reports error of RMSE_bvs instead of numeric (it's ok)
+  santini2022 <- read_excel("./externalData/geb13476-sup-0002-tables1.xls") #reports error of RMSE_bvs instead of numeric (it's ok)
   
   # import ANIMAL DIVERSITY WEB data
-  ADW_202404081457 <- read_excel("./SRIT_ANDRE/external_data/ADW_202404081457.xls")
-  unique(ADW_202404081457$`Mating System`)
+  ADW_202404081457 <- read_excel("./externalData/ADW_202404081457.xls")
+  #unique(ADW_202404081457$`Mating System`)
   
   # import COMBINE database
-  combine <- read_csv("./SRIT_ANDRE/external_data/ecy3344-sup-0001-datas1/COMBINE_archives/trait_data_imputed.csv")
+  combine <- read_csv("./externalData/ecy3344-sup-0001-datas1/COMBINE_archives/trait_data_imputed.csv")
   
   # import home range data
-  HomeRangeData <- read_csv("HomeRangeData_2025_04_11_1/HomeRangeData_2025_04_11.csv")
+  HomeRangeData <- read_csv("./externalData/HomeRangeData_2025_04_11_1/HomeRangeData_2025_04_11.csv")
   #GetHomeRangeData
   
   # filter home range 
@@ -145,8 +151,9 @@ if (length(list.files(pattern = "mammalTraits_.*\\.csv$")) != 0) {
               length(unique(HomeRange_sps$Species))))
   invisible(gc())
   
-  ################################################################################
-  ## FINAL DATASET ##
+  ##########
+  # STEP 4 # Combine everything into  the FINAL DATASET 
+  ##########
   
   # combining traits
   combined_mammalTraits <- sps_traits %>%
@@ -170,21 +177,92 @@ if (length(list.files(pattern = "mammalTraits_.*\\.csv$")) != 0) {
       # Abundance info from Santini et al 
       'PredMd','up75',
       # habitat info from ecorregionn, continents, homeRange pckg and COMBINE
-      'BIOME_NAME', 'CONTINENT', 'Mean_HomeRange_km2', 'Max_Home_Range_km2', 'Min_Home_Range_km2', 'home_range_km2', 'Combined_HomRange_km2') %>%
+      'BIOME_NAME', 'CONTINENT', 'Mean_HomeRange_km2', 'Max_Home_Range_km2', 'Min_Home_Range_km2', 'home_range_km2', 'Combined_HomRange_km2' 
+      ) %>%
     distinct() %>%
-    #drop_na() %>% 
+    # remove sps with all traits in blank
     filter(!if_all(3:22, is.na))
   
-  # csv file with trait data
-  write.csv(combined_mammalTraits, paste0("mammalTraits_",Sys.Date(),".csv"), row.names = FALSE)
+  # write .csv file with trait data
+  write.csv(combined_mammalTraits, paste0("./SRIT-database/output/mammalTraits_",Sys.Date(),".csv"), row.names = FALSE)
+  
+  ##########
+  # STEP 5 # Summary Info
+  ##########
+  
+  # Quick overview of trait completness fro all unique species
+  completeness_overview <- combined_mammalTraits %>% 
+    distinct(sci_name, .keep_all = TRUE) %>% 
+    naniar::vis_miss()
+  
+  ggsave(plot = completeness_overview,
+         filename = paste0("./SRIT-database/output/mammalTraitsCompletnessOverview_", Sys.Date(), ".png"),
+         bg = "white", width = 550, height = 210, units = "mm", dpi = 300)
+  
+  # % completeness per trait
+  trait_completeness <- combined_mammalTraits %>%
+    summarise(across(-sci_name, ~mean(!is.na(.)))) %>%
+    tidyr::pivot_longer(everything(), names_to = "trait", values_to = "proportion_complete") %>%
+    mutate(proportion_complete = proportion_complete*100) %>% 
+    arrange(proportion_complete)
+  cat("\n\n### Trait completeness summary ###\n")
+  print(trait_completeness)
+  
+  # missing traits per continent
+  missing_by_continent <- combined_mammalTraits %>%
+    group_by(CONTINENT)  %>%
+    summarise(across(where(is.numeric),
+                     ~mean(!is.na(.)),
+                     .names = "{.col}_complete")) %>%
+    arrange(CONTINENT)
+  cat("\n\n### Trait completeness by continent ###\n")
+  print(missing_by_continent)
+  
+  # species with >= 70% trait completeness
+  species_completeness <- combined_mammalTraits %>%
+    # calculate proportion of NON-missing traits per row
+    mutate(completeness_score = rowMeans(across(-c(sci_name), ~!is.na(.)))) %>%
+    arrange(desc(completeness_score))
+  
+  well_sampled_species <- species_completeness %>% 
+    filter(completeness_score >= 0.7) %>%
+    dplyr::select(sci_name, completeness_score) %>% 
+    mutate(completeness_score = round(completeness_score, 1)) %>% 
+    distinct()
+  cat("\nTotal species ≥ 70% complete:", nrow(well_sampled_species), "\n")
+  
+  # save summary info into .xlsx file
+  
+  # Create workbook
+  wb <- createWorkbook()
+  ### Sheet 1 - Trait Database
+  addWorksheet(wb, "Trait_Database")
+  writeData(wb, "Trait_Database", combined_mammalTraits)
+  ### Sheet 2 — Trait completeness
+  addWorksheet(wb, "Trait_Completeness")
+  writeData(wb, "Trait_Completeness", trait_completeness)
+  ### Sheet 3 — Trait completeness by continent
+  addWorksheet(wb, "Continent_Completeness")
+  writeData(wb, "Continent_Completeness", missing_by_continent)
+  ### Sheet 4 — Species ≥ 70% complete
+  addWorksheet(wb, "Well_Sampled_Species")
+  writeData(wb, "Well_Sampled_Species", well_sampled_species)
+  # file name
+  xlsx_file <- paste0("./SRIT-database/output/TraitCompleteness_results_", Sys.Date(), ".xlsx")
+  # save file
+  saveWorkbook(wb, file = xlsx_file, overwrite = TRUE)
+  
   
   # summary infor
-  complete_data_sps <-data.frame(unique(combined_mammalTraits$sci_name))
-  names(complete_data_sps) <-"Species"
-  print(paste("NºSpecies:",nrow(complete_data_sps)))
-  mammalsPerBiomeContinet <- combined_mammalTraits %>%
-    group_by(BIOME_NAME, CONTINENT) %>%
-    summarise(n_species = n_distinct(sci_name), .groups = "drop") %>%
-    arrange(desc(n_species))
-  print(mammalsPerBiomeContinet)
+  # complete_data_sps <-data.frame(unique(combined_mammalTraits$sci_name))
+  # names(complete_data_sps) <-"Species"
+  # print(paste("NºSpecies:",nrow(complete_data_sps)))
+  # mammalsPerBiomeContinet <- combined_mammalTraits %>%
+  #   group_by(BIOME_NAME, CONTINENT) %>%
+  #   summarise(n_species = n_distinct(sci_name), .groups = "drop") %>%
+  #   arrange(desc(n_species))
+  # print(mammalsPerBiomeContinet)
 }
+
+
+
