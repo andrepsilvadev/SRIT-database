@@ -1,4 +1,5 @@
 ./src/birdTraits_MIS.R
+./output/
 .DS_Store
 data/2015_Scenario1.tif
 data/0055274-241126133413365.zip
