@@ -1,5 +1,12 @@
 # trait data updates
 
+#20260801 (AB)
+New dataset to add:
+Froidevaux, J.S.P., Toshkova, N., Barbaro, L. et al. A species-level trait dataset of bats in Europe and beyond. Sci Data 10, 253 (2023). https://doi.org/10.1038/s41597-023-02157-4
+
+Feedback from users:
+One of my colleagues tried to use the SRIT database for a functional diversity analysis. While using it she suggested that we should had more morphological traits (e.g., the ones from AVONET; DOI: 10.1111/ele.13898), as these are very usefull for this (and other) kinds of analysis. If we were to implement this, my suggestion would be for us to split the database in two: (1) life-history traits and (2) morphological traits.
+
 #20251007 (MIS)
 MoveTraits – A database for integrating animal behaviour into trait-based ecology
 https://www.biorxiv.org/content/10.1101/2025.03.15.643440v1.full
