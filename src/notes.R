@@ -1,5 +1,9 @@
 # trait data updates
 
+#20260813 (AB)
+New dataset to add:
+Manfrini, E., Sauvion, N., Maquart, PO. et al. A global database of insect traits and anthropogenic associations. Sci Data (2026). https://doi.org/10.1038/s41597-026-07946-1
+
 #20260801 (AB)
 New dataset to add:
 Froidevaux, J.S.P., Toshkova, N., Barbaro, L. et al. A species-level trait dataset of bats in Europe and beyond. Sci Data 10, 253 (2023). https://doi.org/10.1038/s41597-023-02157-4
